@@ -140,6 +140,109 @@ footer{
  pointer-events:none;
 }
 
+/* Sağ alt köşe minimal müzik çalar */
+.music-widget{
+ position:fixed;
+ right:18px;
+ bottom:18px;
+ z-index:20;
+ display:flex;
+ flex-direction:column;
+ align-items:flex-end;
+ gap:6px;
+}
+
+.music-btn{
+ margin-top:0;
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ padding:11px 18px;
+ border:1px solid #ffffff2e;
+ border-radius:999px;
+ background:linear-gradient(145deg,#ffffff1c,#32152be6);
+ color:#fff;
+ font-family:'DM Sans',sans-serif;
+ font-size:13px;
+ font-weight:600;
+ box-shadow:0 12px 32px #0008;
+ backdrop-filter:blur(12px);
+ cursor:pointer;
+ transition:.25s;
+}
+
+.music-btn:hover{
+ transform:translateY(-2px);
+ border-color:#ff91ad88;
+}
+
+.music-btn.playing{
+ background:linear-gradient(100deg,#ff7899,#e84d7b);
+ border-color:transparent;
+ box-shadow:0 10px 28px #e84d7b66;
+}
+
+.eq{
+ display:none;
+ align-items:flex-end;
+ gap:2px;
+ height:12px;
+}
+
+.music-btn.playing .eq{
+ display:inline-flex;
+}
+
+.eq i{
+ display:block;
+ width:2px;
+ height:100%;
+ border-radius:2px;
+ background:#fff;
+ animation:eqPulse .7s ease-in-out infinite alternate;
+}
+
+.eq i:nth-child(2){
+ animation-delay:.2s;
+}
+
+.eq i:nth-child(3){
+ animation-delay:.4s;
+}
+
+@keyframes eqPulse{
+ from{height:25%}
+ to{height:100%}
+}
+
+.music-fallback{
+ font-size:11px;
+ color:#eab9c8;
+ text-decoration:none;
+ background:#170d1bcc;
+ padding:4px 10px;
+ border-radius:999px;
+ border:1px solid #ffffff1a;
+ transition:.2s;
+}
+
+.music-fallback:hover{
+ color:#fff;
+ border-color:#ff91ad66;
+}
+
+.music-hint{
+ font-size:11px;
+ color:#ffd1de;
+ background:#170d1be6;
+ padding:5px 10px;
+ border-radius:12px;
+ border:1px solid #ff91ad55;
+ max-width:240px;
+ text-align:right;
+ line-height:1.35;
+}
+
 @keyframes beat{
  50%{transform:scale(1.2)}
 }
@@ -157,11 +260,77 @@ footer{
 
 @media(max-width:480px){
  .card{border-radius:22px}
+ .music-widget{right:12px;bottom:12px}
+ .music-btn{font-size:12px;padding:10px 14px}
+}
+
+/* Şık ve minimal açılış giriş ekranı */
+.entry-overlay{
+ position:fixed;
+ inset:0;
+ z-index:50;
+ display:grid;
+ place-items:center;
+ padding:24px;
+ text-align:center;
+ background:
+ radial-gradient(circle at 20% 15%,#71314f 0,transparent 38%),
+ radial-gradient(circle at 85% 80%,#5c2949 0,transparent 40%),
+ linear-gradient(135deg,#170d1b,#32152b 55%,#170d1b);
+ transition:opacity .7s ease, visibility .7s ease;
+}
+
+.entry-overlay.hide{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+
+.entry-content{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:14px;
+ animation:appear .9s ease both;
+}
+
+.entry-heart{
+ font-size:44px;
+ color:#ff6f91;
+ animation:beat 1.25s infinite;
+ filter:drop-shadow(0 0 18px #ff6f9155);
+}
+
+.entry-title{
+ font:600 clamp(34px,7vw,58px)/1.1 'Playfair Display',serif;
+ margin:0;
+}
+
+.entry-title span{
+ color:#ff91ad;
+}
+
+.entry-btn{
+ margin-top:14px;
+ padding:14px 36px;
+ font-size:15px;
+ letter-spacing:.04em;
+ border:1px solid #ffffff2e;
+ box-shadow:0 12px 34px #e84d7b55;
 }
 </style>
 </head>
 
 <body>
+
+<!-- Minimal açılış ekranı: Tıklama ile müziği kesin başlatır -->
+<div class="entry-overlay" id="entryOverlay" role="dialog" aria-modal="true" aria-label="Giriş Ekranı">
+ <div class="entry-content">
+  <div class="entry-heart" aria-hidden="true">♥</div>
+  <h2 class="entry-title">Ceyda <span>&</span> Kaan</h2>
+  <button type="button" class="entry-btn" id="enterBtn">Gir ♥</button>
+ </div>
+</div>
 
 <canvas id="stars"></canvas>
 
@@ -207,6 +376,20 @@ SONSUZA KADAR • CEYDA ♥ KAAN
 
 </section>
 </main>
+
+<!-- Yerel MP3 arka plan müziği -->
+<audio id="bgm" src="Ebru Gündeş - Severek Öleceğim.mp3" loop preload="auto"></audio>
+
+<!-- Sağ alt köşe kompakt müzik kontrolü -->
+<div class="music-widget" aria-label="Arka Plan Müziği">
+ <button type="button" class="music-btn" id="musicToggle" aria-pressed="false">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="musicLabel">♪ Severek Öleceğim — Çal</span>
+ </button>
+ <div class="music-hint" id="musicHint" hidden>
+  <code>Ebru Gündeş - Severek Öleceğim.mp3</code> dosyasını <code>index.html</code> ile aynı klasöre koy.
+ </div>
+</div>
 
 <script>
 
@@ -308,6 +491,118 @@ document.getElementById('surprise').addEventListener('click',()=>{
   document.getElementById('noteText').textContent=loveNotes[next];
  }
 
+});
+
+
+// EBRU GÜNDEŞ - SEVEREK ÖLECEĞİM (YEREL HTML5 AUDIO)
+
+const bgm=document.getElementById('bgm');
+const musicBtn=document.getElementById('musicToggle');
+const musicLabel=document.getElementById('musicLabel');
+const musicHint=document.getElementById('musicHint');
+
+let audioUnavailable=false;
+let interactionBound=true;
+
+function updateMusicUI(){
+ const playing=!bgm.paused && !bgm.ended;
+ if(playing){
+  musicBtn.classList.add('playing');
+  musicBtn.setAttribute('aria-pressed','true');
+  musicLabel.textContent='Severek Öleceğim — Duraklat';
+ }else{
+  musicBtn.classList.remove('playing');
+  musicBtn.setAttribute('aria-pressed','false');
+  musicLabel.textContent=audioUnavailable
+   ? '♪ MP3 Dosyası Bekleniyor'
+   : '♪ Severek Öleceğim — Çal';
+ }
+}
+
+function removeInteractionListeners(){
+ if(!interactionBound) return;
+ interactionBound=false;
+ document.removeEventListener('pointerdown',onFirstInteraction);
+ document.removeEventListener('click',onFirstInteraction);
+ document.removeEventListener('touchstart',onFirstInteraction);
+}
+
+async function attemptPlay(fromUserGesture=false){
+ if(audioUnavailable) return false;
+ try{
+  bgm.volume=1;
+  await bgm.play();
+  musicHint.hidden=true;
+  updateMusicUI();
+  if(fromUserGesture) removeInteractionListeners();
+  return true;
+ }catch(err){
+  updateMusicUI();
+  return false;
+ }
+}
+
+function onFirstInteraction(){
+ if(!bgm.paused || audioUnavailable){
+  removeInteractionListeners();
+  return;
+ }
+ attemptPlay(true);
+}
+
+document.addEventListener('pointerdown',onFirstInteraction,{passive:true});
+document.addEventListener('click',onFirstInteraction,{passive:true});
+document.addEventListener('touchstart',onFirstInteraction,{passive:true});
+
+bgm.addEventListener('play',()=>{
+ audioUnavailable=false;
+ musicHint.hidden=true;
+ updateMusicUI();
+ removeInteractionListeners();
+});
+
+bgm.addEventListener('pause',updateMusicUI);
+bgm.addEventListener('ended',updateMusicUI);
+
+bgm.addEventListener('error',()=>{
+ audioUnavailable=true;
+ musicHint.hidden=false;
+ updateMusicUI();
+});
+
+musicBtn.addEventListener('click',async(e)=>{
+ e.stopPropagation();
+ removeInteractionListeners();
+
+ if(audioUnavailable){
+  // Dosya sonradan eklendiyse yeniden yüklemeyi dene
+  audioUnavailable=false;
+  musicHint.hidden=false;
+  bgm.load();
+  await attemptPlay(true);
+  return;
+ }
+
+ if(bgm.paused){
+  await attemptPlay(true);
+ }else{
+  bgm.pause();
+  updateMusicUI();
+ }
+});
+
+window.addEventListener('DOMContentLoaded',()=>{
+ attemptPlay(false);
+});
+
+// Giriş ekranı: Tıklanınca perdeyi kapat ve şarkıyı hemen başlat
+const entryOverlay=document.getElementById('entryOverlay');
+const enterBtn=document.getElementById('enterBtn');
+
+enterBtn.addEventListener('click',async(e)=>{
+ e.stopPropagation();
+ entryOverlay.classList.add('hide');
+ await attemptPlay(true);
 });
 
 </script>
