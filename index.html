@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceyda ♥ Kaan</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ min-height:100vh;
+ color:white;
+ background:
+ radial-gradient(circle at 20% 15%,#71314f 0,transparent 34%),
+ radial-gradient(circle at 85% 80%,#5c2949 0,transparent 35%),
+ linear-gradient(135deg,#170d1b,#32152b 55%,#170d1b);
+ font-family:'DM Sans',sans-serif;
+ overflow-x:hidden;
+}
+
+canvas{
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:0;
+}
+
+main{
+ position:relative;
+ z-index:1;
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:36px 18px;
+}
+
+.card{
+ width:min(760px,100%);
+ text-align:center;
+ padding:clamp(28px,6vw,64px);
+ border:1px solid #ffffff24;
+ border-radius:30px;
+ background:linear-gradient(145deg,#ffffff13,#ffffff08);
+ box-shadow:0 24px 90px #0007;
+ backdrop-filter:blur(15px);
+ animation:appear 1s ease both;
+}
+
+.eyebrow{
+ letter-spacing:.28em;
+ text-transform:uppercase;
+ font-size:11px;
+ color:#ffc2d2;
+}
+
+h1{
+ font:600 clamp(42px,9vw,78px)/1.08 'Playfair Display',serif;
+ margin:18px 0 8px;
+}
+
+h1 span{color:#ff91ad}
+
+.heart{
+ display:inline-block;
+ color:#ff6f91;
+ font-size:35px;
+ animation:beat 1.25s infinite;
+}
+
+.subtitle{color:#f4cbd7}
+
+.rule{
+ width:72px;
+ height:1px;
+ background:#ff9bb5;
+ margin:28px auto;
+}
+
+.message{
+ max-width:540px;
+ margin:auto;
+ color:#fceaf0;
+ font:500 clamp(17px,3vw,21px)/1.8 'Playfair Display',serif;
+}
+
+.note{
+ margin:25px auto 0;
+ color:#eab9c8;
+ font-size:13px;
+}
+
+button{
+ margin-top:32px;
+ border:0;
+ border-radius:999px;
+ padding:14px 25px;
+ background:linear-gradient(100deg,#ff7899,#e84d7b);
+ color:white;
+ font-weight:700;
+ font-size:14px;
+ cursor:pointer;
+ box-shadow:0 9px 28px #e84d7b44;
+ transition:.25s;
+}
+
+button:hover{transform:translateY(-3px)}
+
+.hidden-note{
+ max-height:0;
+ opacity:0;
+ overflow:hidden;
+ transition:.7s ease;
+ color:#ffe0e9;
+ font:500 18px/1.8 'Playfair Display',serif;
+}
+
+.hidden-note.show{
+ max-height:220px;
+ opacity:1;
+ margin-top:24px;
+}
+
+footer{
+ margin-top:38px;
+ color:#d7a6b7;
+ font-size:11px;
+ letter-spacing:.15em;
+}
+
+.floating{
+ position:fixed;
+ bottom:-40px;
+ color:#ff8eaa;
+ opacity:0;
+ animation:floatUp linear forwards;
+ pointer-events:none;
+}
+
+@keyframes beat{
+ 50%{transform:scale(1.2)}
+}
+
+@keyframes appear{
+ from{opacity:0;transform:translateY(18px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes floatUp{
+ 0%{transform:translateY(0);opacity:0}
+ 15%{opacity:.7}
+ 100%{transform:translateY(-110vh);opacity:0}
+}
+
+@media(max-width:480px){
+ .card{border-radius:22px}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<main>
+<section class="card">
+
+<div class="eyebrow">
+Küçük bir evren, iki güzel kalp
+</div>
+
+<h1>Ceyda <span>&</span> Kaan</h1>
+
+<div class="heart">♥</div>
+
+<div class="subtitle">
+Birbirine denk gelen iki hikâye...
+</div>
+
+<div class="rule"></div>
+
+<p class="message">
+“Bazı insanlar hayatına gelir ve her şeyi güzelleştirir.
+Sen benim en güzel tesadüfüm, en sevdiğim hikâyemsin.”
+</p>
+
+<p class="note">
+Bu sayfa, gülümsemen için hazırlandı. ♡
+</p>
+
+<button id="surprise">
+Kalbine küçük bir not bırak ♥
+</button>
+
+<div class="hidden-note" id="note">
+<span id="noteText">Ceyda, iyi ki varsın. ❤️</span>
+<br>
+<span style="color:#ff9bb5">— Kaan</span>
+</div>
+
+<footer>
+SONSUZA KADAR • CEYDA ♥ KAAN
+</footer>
+
+</section>
+</main>
+
+<script>
+
+// YILDIZ ANİMASYONU
+
+const canvas=document.getElementById('stars');
+const ctx=canvas.getContext('2d');
+let stars=[];
+
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+
+ stars=Array.from({length:100},()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:Math.random()*1.5+.3,
+  a:Math.random()
+ }));
+}
+
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ stars.forEach(s=>{
+  s.a+=.012;
+  ctx.globalAlpha=.25+Math.abs(Math.sin(s.a))*.55;
+  ctx.fillStyle='#fff';
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ requestAnimationFrame(draw);
+}
+
+addEventListener('resize',resize);
+resize();
+draw();
+
+
+// UÇUŞAN KALPLER
+
+function heart(){
+ const el=document.createElement('div');
+
+ el.className='floating';
+ el.textContent=['♥','♡','❤'][Math.floor(Math.random()*3)];
+
+ el.style.left=Math.random()*100+'vw';
+ el.style.fontSize=(14+Math.random()*22)+'px';
+ el.style.animationDuration=(7+Math.random()*6)+'s';
+
+ document.body.appendChild(el);
+
+ setTimeout(()=>el.remove(),14000);
+}
+
+setInterval(heart,650);
+
+
+// HER TIKLAMADA FARKLI AŞK MESAJI
+
+const loveNotes=[
+ "Ceyda, iyi ki varsın. Seninle sıradan günler bile güzelleşiyor. ❤️",
+ "Gülüşün, günümün en güzel anı. Seni çok seviyorum. 🌷",
+ "Dünyada milyonlarca insan var ama benim kalbim seni seçti. 💗",
+ "Yanımda olmasan bile aklımın en güzel yerindesin. ♡",
+ "Seninle bir ömürlük güzel anılar biriktirmek istiyorum. ✨",
+ "Her şey değişse de sana olan sevgim değişmesin. ❤️",
+ "En sevdiğim yer, senin olduğun yer. 🫶",
+ "İyi ki yollarımız kesişmiş Ceyda. İyi ki benimlesin. 💞",
+ "Bazen tek bir mesajın bile bütün günümü güzelleştiriyor. 💌",
+ "Sana her baktığımda yeniden âşık oluyorum. 🌹"
+];
+
+let lastNote=-1;
+
+document.getElementById('surprise').addEventListener('click',()=>{
+
+ const note=document.getElementById('note');
+ const button=document.getElementById('surprise');
+
+ if(!note.classList.contains('show')){
+
+  note.classList.add('show');
+  button.textContent='Başka bir güzel not göster ♥';
+
+ }else{
+
+  let next;
+
+  do{
+   next=Math.floor(Math.random()*loveNotes.length);
+  }while(next===lastNote && loveNotes.length>1);
+
+  lastNote=next;
+
+  document.getElementById('noteText').textContent=loveNotes[next];
+ }
+
+});
+
+</script>
+
+</body>
+</html>
