@@ -378,16 +378,16 @@ SONSUZA KADAR • CEYDA ♥ KAAN
 </main>
 
 <!-- Yerel MP3 arka plan müziği -->
-<audio id="bgm" src="Ebru Gündeş - Severek Öleceğim.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="birtanem.mp3" loop preload="auto"></audio>
 
 <!-- Sağ alt köşe kompakt müzik kontrolü -->
 <div class="music-widget" aria-label="Arka Plan Müziği">
  <button type="button" class="music-btn" id="musicToggle" aria-pressed="false">
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span id="musicLabel">♪ Severek Öleceğim — Çal</span>
+  <span id="musicLabel">♪ Birtanem — Çal</span>
  </button>
  <div class="music-hint" id="musicHint" hidden>
-  <code>Ebru Gündeş - Severek Öleceğim.mp3</code> dosyasını <code>index.html</code> ile aynı klasöre koy.
+  <code>birtanem.mp3</code> dosyasını <code>index.html</code> ile aynı klasöre koy.
  </div>
 </div>
 
@@ -494,7 +494,7 @@ document.getElementById('surprise').addEventListener('click',()=>{
 });
 
 
-// EBRU GÜNDEŞ - SEVEREK ÖLECEĞİM (YEREL HTML5 AUDIO)
+// YEREL MP3 ARKA PLAN MÜZİĞİ
 
 const bgm=document.getElementById('bgm');
 const musicBtn=document.getElementById('musicToggle');
@@ -509,13 +509,13 @@ function updateMusicUI(){
  if(playing){
   musicBtn.classList.add('playing');
   musicBtn.setAttribute('aria-pressed','true');
-  musicLabel.textContent='Severek Öleceğim — Duraklat';
+  musicLabel.textContent='Birtanem — Duraklat';
  }else{
   musicBtn.classList.remove('playing');
   musicBtn.setAttribute('aria-pressed','false');
   musicLabel.textContent=audioUnavailable
    ? '♪ MP3 Dosyası Bekleniyor'
-   : '♪ Severek Öleceğim — Çal';
+   : '♪ Birtanem — Çal';
  }
 }
 
